@@ -1,0 +1,40 @@
+{
+    "$schema": "https://code.claude.com/schemas/settings.json",
+    "permissions": {
+        "allow": [
+            "Bash(php artisan *)",
+            "Bash(composer *)",
+            "Bash(./vendor/bin/pest *)",
+            "Bash(./vendor/bin/phpstan *)",
+            "Bash(./vendor/bin/pint *)",
+            "Bash(git status)",
+            "Bash(git diff *)",
+            "Bash(git log *)",
+            "Bash(git branch *)",
+            "Bash(git add *)",
+            "Bash(git commit *)"
+        ],
+        "deny": [
+            "Read(./.env)",
+            "Read(./.env.*)",
+            "Read(./secrets/**)",
+            "Bash(git push *)",
+            "Bash(php artisan migrate:fresh)",
+            "Bash(php artisan migrate:reset)",
+            "Bash(php artisan db:wipe)"
+        ]
+    },
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "Edit|Write",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "if echo \"$CLAUDE_FILE_PATHS\" | grep -q \"\\.php$\"; then ./vendor/bin/pint $CLAUDE_FILE_PATHS --quiet 2>/dev/null || true; fi"
+                    }
+                ]
+            }
+        ]
+    }
+}
